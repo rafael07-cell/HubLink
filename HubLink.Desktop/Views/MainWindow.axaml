@@ -6,12 +6,31 @@
         Title="HubLink - Shipment Tracker"
         Width="1000" Height="650" MinWidth="800" MinHeight="500">
 
-  <Grid RowDefinitions="Auto,*">
+  <Grid RowDefinitions="Auto,Auto,*">
     <TextBlock Grid.Row="0" Classes="appTitle" Text="HubLink - Shipment Tracker" />
+
     <StackPanel Grid.Row="1" Margin="16" Spacing="6">
-      <TextBlock Text="{Binding Status}" />
       <TextBlock Text="{Binding Branch, StringFormat='Branch: {0}'}" />
       <TextBlock Text="{Binding Endpoint, StringFormat='Request URL: {0}'}" TextWrapping="Wrap" />
+      <Button Classes="primary" Content="Fetch shipments" Command="{Binding FetchCommand}" HorizontalAlignment="Left" />
+      <TextBlock Classes="status" Text="{Binding ResultText}" IsVisible="{Binding !IsError}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding ResultText}" Foreground="IndianRed" IsVisible="{Binding IsError}" TextWrapping="Wrap" />
     </StackPanel>
+
+    <ListBox Grid.Row="2" Margin="16,0,16,16" ItemsSource="{Binding Shipments}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="12">
+            <TextBlock Grid.Column="0" Text="{Binding TrackingNumber}" FontWeight="SemiBold" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding Origin}" />
+              <TextBlock Text="to" Opacity="0.6" />
+              <TextBlock Text="{Binding Destination}" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="{Binding Status}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
   </Grid>
 </Window>
