@@ -4,7 +4,9 @@ using Avalonia.Markup.Xaml;
 using HubLink.Application.Interfaces;
 using HubLink.Desktop.ViewModels;
 using HubLink.Desktop.Views;
+using HubLink.Desktop.Services;
 using HubLink.Infrastructure.Api;
+using HubLink.Infrastructure.Export;
 using HubLink.Infrastructure.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -32,6 +34,8 @@ public partial class App : Avalonia.Application
         // One HttpClient for the whole app; the per-request timeout is applied by ShipmentApiClient.
         services.AddSingleton(new HttpClient { Timeout = Timeout.InfiniteTimeSpan });
         services.AddSingleton<IShipmentApiClient, ShipmentApiClient>();
+        services.AddSingleton<IShipmentExporter, CsvFileExporter>();
+        services.AddSingleton<IFileSaveDialogService, FileSaveDialogService>();
 
         services.AddSingleton<MainWindowViewModel>();
 
@@ -39,12 +43,15 @@ public partial class App : Avalonia.Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = Services.GetRequiredService<MainWindowViewModel>()
-            };
+            var viewModel = Services.GetRequiredService<MainWindowViewModel>();
+            desktop.MainWindow = new MainWindow { DataContext = viewModel };
+
+            // Load shipments once when the window opens (asynchronous, the window stays responsive).
+            viewModel.RefreshCommand.Execute(null);
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 }
+
+

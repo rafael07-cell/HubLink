@@ -1,6 +1,7 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:HubLink.Desktop.ViewModels"
+        xmlns:models="using:HubLink.Application.Models"
         x:Class="HubLink.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="HubLink - Shipment Tracker"
@@ -9,28 +10,105 @@
   <Grid RowDefinitions="Auto,Auto,*">
     <TextBlock Grid.Row="0" Classes="appTitle" Text="HubLink - Shipment Tracker" />
 
-    <StackPanel Grid.Row="1" Margin="16" Spacing="6">
-      <TextBlock Text="{Binding Branch, StringFormat='Branch: {0}'}" />
-      <TextBlock Text="{Binding Endpoint, StringFormat='Request URL: {0}'}" TextWrapping="Wrap" />
-      <Button Classes="primary" Content="Fetch shipments" Command="{Binding FetchCommand}" HorizontalAlignment="Left" />
-      <TextBlock Classes="status" Text="{Binding ResultText}" IsVisible="{Binding !IsError}" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding ResultText}" Foreground="IndianRed" IsVisible="{Binding IsError}" TextWrapping="Wrap" />
+    <StackPanel Grid.Row="1" Margin="16,8,16,0" Spacing="10">
+      <StackPanel Spacing="2">
+        <TextBlock Text="{Binding Branch, StringFormat='Branch: {0}'}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Endpoint, StringFormat='Request URL: {0}'}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <!-- Summary: always covers ALL retrieved shipments, whatever the filter says -->
+      <WrapPanel>
+        <Border Padding="14,8" Margin="0,0,8,8" MinWidth="110" CornerRadius="6" BorderThickness="1" BorderBrush="Gray">
+          <StackPanel>
+            <TextBlock Text="Total" Opacity="0.7" />
+            <TextBlock Text="{Binding Summary.TotalCount}" FontSize="24" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+        <Border Padding="14,8" Margin="0,0,8,8" MinWidth="110" CornerRadius="6" BorderThickness="1" BorderBrush="Gray">
+          <StackPanel>
+            <TextBlock Text="Pending" Opacity="0.7" />
+            <TextBlock Text="{Binding Summary.PendingCount}" FontSize="24" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+        <Border Padding="14,8" Margin="0,0,8,8" MinWidth="110" CornerRadius="6" BorderThickness="1" BorderBrush="Gray">
+          <StackPanel>
+            <TextBlock Text="In transit" Opacity="0.7" />
+            <TextBlock Text="{Binding Summary.InTransitCount}" FontSize="24" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+        <Border Padding="14,8" Margin="0,0,8,8" MinWidth="110" CornerRadius="6" BorderThickness="1" BorderBrush="Gray">
+          <StackPanel>
+            <TextBlock Text="Delivered" Opacity="0.7" />
+            <TextBlock Text="{Binding Summary.DeliveredCount}" FontSize="24" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+        <Border Padding="14,8" Margin="0,0,8,8" MinWidth="110" CornerRadius="6" BorderThickness="1" BorderBrush="Gray">
+          <StackPanel>
+            <TextBlock Text="Exception" Opacity="0.7" />
+            <TextBlock Text="{Binding Summary.ExceptionCount}" FontSize="24" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+      </WrapPanel>
+
+      <!-- Toolbar -->
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="Status:" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" MinWidth="180">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="models:StatusFilterOption">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Classes="primary" Content="{Binding RefreshButtonText}" Command="{Binding RefreshCommand}" />
+        <Button Content="Export CSV" Command="{Binding ExportCommand}" />
+        <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Opacity="0.7" />
+      </StackPanel>
+
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+
+      <!-- Messages -->
+      <TextBlock Text="{Binding InfoMessage}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding ExportMessage}" TextWrapping="Wrap" IsVisible="{Binding ShowExportInfo}" />
+      <TextBlock Text="{Binding ExportMessage}" Foreground="IndianRed" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding ShowExportError}" />
+      <TextBlock Text="{Binding ErrorMessage}" Foreground="IndianRed" FontWeight="SemiBold"
+                 IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+      <Border IsVisible="{Binding IsShowingPreviousData}" Background="#33FFB300" BorderBrush="Goldenrod"
+              BorderThickness="1" CornerRadius="4" Padding="10,6">
+        <TextBlock Text="{Binding PreviousDataNotice}" TextWrapping="Wrap" />
+      </Border>
     </StackPanel>
 
-    <ListBox Grid.Row="2" Margin="16,0,16,16" ItemsSource="{Binding Shipments}">
-      <ListBox.ItemTemplate>
-        <DataTemplate>
-          <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="12">
-            <TextBlock Grid.Column="0" Text="{Binding TrackingNumber}" FontWeight="SemiBold" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="{Binding Origin}" />
-              <TextBlock Text="to" Opacity="0.6" />
-              <TextBlock Text="{Binding Destination}" />
-            </StackPanel>
-            <TextBlock Grid.Column="2" Text="{Binding Status}" />
-          </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+    <!-- Shipment list -->
+    <Grid Grid.Row="2" Margin="16,8,16,16" RowDefinitions="Auto,*">
+      <Grid Grid.Row="0" Margin="12,0,12,4" ColumnDefinitions="110,*,*,100,160" ColumnSpacing="12">
+        <TextBlock Grid.Column="0" Text="Tracking no." FontWeight="SemiBold" />
+        <TextBlock Grid.Column="1" Text="Origin" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="2" Text="Destination" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="3" Text="Status" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="4" Text="Last updated" FontWeight="SemiBold" />
+      </Grid>
+
+      <ListBox Grid.Row="1" ItemsSource="{Binding VisibleShipments}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="models:Shipment">
+            <Grid ColumnDefinitions="110,*,*,100,160" ColumnSpacing="12">
+              <TextBlock Grid.Column="0" Text="{Binding TrackingNumber}" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="{Binding Origin}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="2" Text="{Binding Destination}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="3" Text="{Binding Status}" />
+              <TextBlock Grid.Column="4" Text="{Binding LastUpdatedUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm} UTC'}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <TextBlock Grid.Row="1" Text="No shipments were returned for this branch."
+                 IsVisible="{Binding IsEmptyResult}" HorizontalAlignment="Center" Margin="0,24,0,0" Opacity="0.7" />
+      <TextBlock Grid.Row="1" Text="No shipments match the selected status."
+                 IsVisible="{Binding HasNoMatches}" HorizontalAlignment="Center" Margin="0,24,0,0" Opacity="0.7" />
+    </Grid>
   </Grid>
 </Window>
+
+
