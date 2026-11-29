@@ -20,6 +20,68 @@ Screenshots (optional supporting evidence) are kept in `docs/evidence/`.
 - HTTP 400 was verified by automated test only, not through the running app.
 - No other scenarios are incomplete.
 
-## Evidence files
+## Evidence
 
-Optional screenshots in `docs/evidence/`, one per scenario above (normal load, filter, loading, timeout, unreachable, previously loaded banner, retry, HTTP 500, invalid JSON, empty, filtered export, cancelled export, nothing to export, export failure).
+Note: the HTTP 500 and invalid JSON screenshots were captured with an earlier build of the same API client (unchanged in the final app); automated tests cover both cases against the final code.
+
+### AC-01 and AC-03: normal load and summary (5 shipments)
+
+![AC-01 and AC-03: normal load and summary (5 shipments)](evidence/AC-01-normal-load.png)
+
+### AC-02: In transit filter
+
+![AC-02: In transit filter](evidence/AC-02-filter-in-transit.png)
+
+### AC-04: loading indicator, Refresh disabled
+
+![AC-04: loading indicator, Refresh disabled](evidence/AC-04-loading.png)
+
+### AC-05: request timeout
+
+![AC-05: request timeout](evidence/AC-05-timeout.png)
+
+### AC-05: service unreachable
+
+![AC-05: service unreachable](evidence/AC-05-unreachable.png)
+
+### AC-05: failed refresh with previously loaded data
+
+![AC-05: failed refresh with previously loaded data](evidence/AC-05-previous-data-banner.png)
+
+### AC-05: successful retry
+
+![AC-05: successful retry](evidence/AC-05-retry-success.png)
+
+### AC-05: HTTP 500 response
+
+![AC-05: HTTP 500 response](evidence/AC-05-http-500.png)
+
+### AC-06: invalid JSON response
+
+![AC-06: invalid JSON response](evidence/AC-06-invalid-json.png)
+
+### AC-06: valid empty response
+
+![AC-06: valid empty response](evidence/AC-06-empty-result.png)
+
+### AC-07: full CSV export (HUB-1004 escaping)
+
+![AC-07: full CSV export (HUB-1004 escaping)](evidence/AC-07-full-export-file.png)
+
+### AC-07: CSV export with In transit filter
+
+![AC-07: CSV export with In transit filter](evidence/AC-07-filtered-export-file.png)
+
+### AC-08: export cancelled
+
+![AC-08: export cancelled](evidence/AC-08-export-cancelled.png)
+
+### AC-08: nothing to export
+
+![AC-08: nothing to export](evidence/AC-08-nothing-to-export.png)
+
+### AC-08: export failure (file in use)
+
+![AC-08: export failure (file in use)](evidence/AC-08-export-failure.png)
+
+
