@@ -112,4 +112,4 @@ See [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## AI assistance acknowledgement
 
-Claude (Anthropic's AI assistant) was used during drafting source code, tests and documentation, and troubleshooting. The team reviewed, ran and tested the application, collected the verification evidence, and is responsible for the submitted work.
+Claude (Anthropic's AI assistant) was used during development for drafting source code, tests and documentation, and for troubleshooting. The team reviewed, ran and tested the application, collected the verification evidence, and is responsible for the submitted work.
