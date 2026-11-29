@@ -107,8 +107,8 @@ See [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Team
 
-- [Rafael Sofian O. Guipetacio]
-- [Deniel Bern M. Miasco]
+- Rafael Sofian O. Guipetacio
+- Deniel Bern M. Miasco
 
 ## AI assistance acknowledgement
 
